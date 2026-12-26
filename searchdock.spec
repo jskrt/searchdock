@@ -1,0 +1,71 @@
+Name:           searchdock
+Version:        0.2
+Release:        1%{?dist}
+Summary:        A KDE Plasma dock with apps and search in one pane of glass
+
+License:        GPL-3.0-or-later
+URL:            https://github.com/jskrt/searchdock
+Source0:        %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
+
+BuildRequires:  cmake
+BuildRequires:  gcc-c++
+BuildRequires:  extra-cmake-modules
+BuildRequires:  cmake(Qt6Core)
+BuildRequires:  cmake(Qt6Gui)
+BuildRequires:  cmake(Qt6DBus)
+BuildRequires:  cmake(Qt6Qml)
+BuildRequires:  cmake(Qt6Quick)
+BuildRequires:  qt6-qtbase-private-devel
+BuildRequires:  cmake(KF6WindowSystem)
+BuildRequires:  cmake(KF6GlobalAccel)
+BuildRequires:  cmake(KF6Config)
+BuildRequires:  cmake(LayerShellQt)
+BuildRequires:  pkgconfig(wayland-client)
+BuildRequires:  desktop-file-utils
+BuildRequires:  libappstream-glib
+
+# The QML modules the dock and its settings are built from (loaded at run time)
+Requires:       plasma-workspace
+Requires:       plasma-milou
+Requires:       libplasma
+Requires:       kf6-kirigami
+Requires:       kf6-kirigami-addons
+Requires:       kf6-kdeclarative
+Requires:       kpipewire
+Requires:       layer-shell-qt
+# uses Qt private API (the Wayland surface), so it must match the Qt it was built against
+Requires:       qt6-qtbase%{?_isa} = %{_qt6_version}
+
+%description
+searchdock is a dock for KDE Plasma on Wayland. Touch the bottom edge of the
+screen and it slides up with your pinned and running apps. Click its search
+icon, or press Alt+Space, and the apps fold away while the icon turns into a
+search bar; results from KDE's search grow up out of the dock itself, as one
+pane of glass. It has live window previews, unread badges, auto-hide modes,
+multi-monitor support and a settings window that applies changes live.
+
+%prep
+%autosetup
+
+%build
+%cmake_kf6
+%cmake_build
+
+%install
+%cmake_install
+
+%check
+desktop-file-validate %{buildroot}%{_kf6_datadir}/applications/io.github.jskrt.searchdock.desktop
+appstream-util validate-relax --nonet %{buildroot}%{_kf6_metainfodir}/io.github.jskrt.searchdock.metainfo.xml
+
+%files
+%license LICENSE
+%doc README.md
+%{_kf6_bindir}/searchdock
+%{_kf6_datadir}/applications/io.github.jskrt.searchdock.desktop
+%{_kf6_datadir}/icons/hicolor/scalable/apps/io.github.jskrt.searchdock.svg
+%{_kf6_metainfodir}/io.github.jskrt.searchdock.metainfo.xml
+
+%changelog
+* Sat Dec 26 2026 Jaskeerat Sethi <9060866+jskrt@users.noreply.github.com> - 0.2-1
+- First release

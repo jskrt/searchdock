@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Jaskeerat Sethi -->
+<!-- SPDX-License-Identifier: CC0-1.0 -->
+<component type="desktop-application">
+  <id>io.github.jskrt.searchdock</id>
+  <name>searchdock</name>
+  <summary>A dock with apps and search in one pane of glass</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <developer id="io.github.jskrt">
+    <name>Jaskeerat Sethi</name>
+  </developer>
+  <description>
+    <p>
+      searchdock is a dock for KDE Plasma on Wayland. Touch the bottom edge of the screen and it
+      slides up with your pinned and running apps. Click its search icon, or press Alt+Space, and
+      the apps fold away while the icon turns into a search bar. Results from KDE's search grow up
+      out of the dock itself, as one pane of glass.
+    </p>
+    <ul>
+      <li>Pinned and running apps, reordered by dragging</li>
+      <li>Search apps, files, settings, windows and more with KDE's search plugins</li>
+      <li>Live window previews on hover</li>
+      <li>Unread badges and progress bars from apps</li>
+      <li>Follows your icon theme and color scheme, with blurred glass</li>
+      <li>Hide when the pointer leaves, when a window overlaps, or never</li>
+      <li>Settings that apply as you change them</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.jskrt.searchdock.desktop</launchable>
+  <url type="homepage">https://github.com/jskrt/searchdock</url>
+  <url type="bugtracker">https://github.com/jskrt/searchdock/issues</url>
+  <url type="vcs-browser">https://github.com/jskrt/searchdock</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>The dock</caption>
+      <image>https://raw.githubusercontent.com/jskrt/searchdock/v0.2/docs/dock.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Search results grow out of the dock</caption>
+      <image>https://raw.githubusercontent.com/jskrt/searchdock/v0.2/docs/search.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Settings</caption>
+      <image>https://raw.githubusercontent.com/jskrt/searchdock/v0.2/docs/settings.png</image>
+    </screenshot>
+  </screenshots>
+  <categories>
+    <category>Utility</category>
+  </categories>
+  <keywords>
+    <keyword>dock</keyword>
+    <keyword>taskbar</keyword>
+    <keyword>launcher</keyword>
+    <keyword>search</keyword>
+  </keywords>
+  <requires>
+    <control>pointing</control>
+  </requires>
+  <supports>
+    <control>keyboard</control>
+  </supports>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.2" date="2026-12-26">
+      <description>
+        <p>First public release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

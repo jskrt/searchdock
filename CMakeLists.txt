@@ -41,3 +41,4 @@ target_link_libraries(searchdock PRIVATE
 install(TARGETS searchdock DESTINATION ${KDE_INSTALL_BINDIR})
 install(FILES data/io.github.jskrt.searchdock.desktop DESTINATION ${KDE_INSTALL_APPDIR})
 install(FILES data/io.github.jskrt.searchdock.svg DESTINATION ${KDE_INSTALL_FULL_ICONDIR}/hicolor/scalable/apps)
+install(FILES data/io.github.jskrt.searchdock.metainfo.xml DESTINATION ${KDE_INSTALL_METAINFODIR})
