@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=searchdock
+GenericName=Dock
+Comment=A dock with apps and search in one pane of glass
+Exec=searchdock
+Icon=io.github.jskrt.searchdock
+Categories=Utility;Qt;KDE;
+Keywords=dock;taskbar;launcher;search;
+StartupNotify=false
+X-KDE-Wayland-Interfaces=org_kde_plasma_window_management,zkde_screencast_unstable_v1
+Actions=Settings;Search;
+
+[Desktop Action Settings]
+Name=Dock Settings
+Exec=searchdock --settings
+
+[Desktop Action Search]
+Name=Search
+Exec=searchdock --search

@@ -1,0 +1,85 @@
+// SPDX-FileCopyrightText: 2026 Jaskeerat Sethi
+// SPDX-License-Identifier: GPL-3.0-or-later
+// searchdock: a dock for KDE Plasma (Wayland): pinned and running apps, a search icon that turns
+// the dock into a search bar, and results that grow out of the dock's own glass.
+//
+//   searchdock              start the dock (a second launch opens the running dock's settings)
+//   searchdock --settings   open the settings
+//   searchdock --search     open the search (bind it to a key if you like)
+#include "shell.h"
+
+#include <QCommandLineParser>
+#include <QDBusConnection>
+#include <QDBusConnectionInterface>
+#include <QDBusMessage>
+#include <QGuiApplication>
+#include <QIcon>
+#include <QQmlApplicationEngine>
+#include <QQmlContext>
+#include <QQuickWindow>
+#include <QUrl>
+
+static const auto kService = QStringLiteral("io.github.jskrt.searchdock");
+
+int main(int argc, char *argv[])
+{
+    QGuiApplication app(argc, argv);
+    app.setApplicationName(QStringLiteral("searchdock"));
+    app.setApplicationVersion(QStringLiteral(SEARCHDOCK_VERSION));
+    app.setOrganizationDomain(QStringLiteral("jskrt.github.io"));
+    // Matches data/io.github.jskrt.searchdock.desktop, which asks KWin for the window list and thumbnails
+    QGuiApplication::setDesktopFileName(kService);
+    app.setWindowIcon(QIcon::fromTheme(kService));
+    app.setQuitOnLastWindowClosed(false);
+
+    QCommandLineParser parser;
+    parser.setApplicationDescription(QStringLiteral("A dock with apps and search in one pane of glass"));
+    parser.addHelpOption();
+    parser.addVersionOption();
+    const QCommandLineOption settingsOption(QStringLiteral("settings"), QStringLiteral("Open the settings."));
+    const QCommandLineOption searchOption(QStringLiteral("search"), QStringLiteral("Open the search."));
+    parser.addOption(settingsOption);
+    parser.addOption(searchOption);
+    parser.process(app);
+
+    // One dock: if it's already running, hand the request over (a plain second launch = settings)
+    auto bus = QDBusConnection::sessionBus();
+    if (bus.interface()->isServiceRegistered(kService)) {
+        const QString method = parser.isSet(searchOption) ? QStringLiteral("ToggleSearch") : QStringLiteral("ShowSettings");
+        bus.call(QDBusMessage::createMethodCall(kService, QStringLiteral("/SearchDock"), kService, method));
+        return 0;
+    }
+
+    // A dock surface needs Wayland (layer-shell); the window list needs KWin (KDE Plasma)
+    if (QGuiApplication::platformName() != QLatin1String("wayland")) {
+        qCritical("searchdock needs a Wayland session (it uses the layer-shell protocol); this one is \"%s\".",
+                  qPrintable(QGuiApplication::platformName()));
+        return 2;
+    }
+    if (!qEnvironmentVariable("XDG_CURRENT_DESKTOP").contains(QLatin1String("KDE"), Qt::CaseInsensitive)) {
+        qWarning("searchdock is made for KDE Plasma: on other desktops the dock may show only pinned apps (no running windows).");
+    }
+
+    Shell shell;
+    bus.registerObject(QStringLiteral("/SearchDock"), &shell, QDBusConnection::ExportScriptableSlots);
+    bus.registerService(kService);
+
+    QQmlApplicationEngine engine;
+    engine.rootContext()->setContextProperty(QStringLiteral("Shell"), &shell);
+    // the QML is compiled into the program as a resource
+    engine.load(QUrl(QStringLiteral("qrc:/qt/qml/SearchDock/Main.qml")));
+    if (engine.rootObjects().isEmpty()) {
+        return 1;
+    }
+
+    auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
+    shell.setupWindow(window);   // before it's shown: layer-shell roles can't change afterwards
+    window->show();
+    if (parser.isSet(settingsOption)) {
+        QMetaObject::invokeMethod(&shell, &Shell::ShowSettings, Qt::QueuedConnection);
+    }
+    if (parser.isSet(searchOption)) {
+        QMetaObject::invokeMethod(&shell, &Shell::ToggleSearch, Qt::QueuedConnection);
+    }
+    return app.exec();
+}

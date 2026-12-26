@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a4d74"/>
+      <stop offset="1" stop-color="#141a26"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.12"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg)"/>
+  <!-- the dock: a glass bar with apps and the search icon -->
+  <rect x="7" y="36" width="50" height="18" rx="9" fill="url(#glass)" stroke="#ffffff" stroke-opacity="0.25" stroke-width="0.8"/>
+  <rect x="11.5" y="40" width="10" height="10" rx="3" fill="#4fb4ff"/>
+  <rect x="24" y="40" width="10" height="10" rx="3" fill="#9a7bff"/>
+  <rect x="36.5" y="40" width="10" height="10" rx="3" fill="#43d08c"/>
+  <circle cx="50" cy="44.2" r="2.8" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+  <path d="M52 46.3 L54 48.3" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- results rising out of the dock -->
+  <rect x="11" y="13" width="42" height="5" rx="2.5" fill="#ffffff" fill-opacity="0.55"/>
+  <rect x="11" y="21" width="32" height="5" rx="2.5" fill="#ffffff" fill-opacity="0.35"/>
+  <rect x="11" y="29" width="37" height="3.5" rx="1.75" fill="#ffffff" fill-opacity="0.2"/>
+</svg>
