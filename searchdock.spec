@@ -24,14 +24,14 @@ BuildRequires:  pkgconfig(wayland-client)
 BuildRequires:  desktop-file-utils
 BuildRequires:  libappstream-glib
 
-# The QML modules the dock and its settings are built from (loaded at run time)
-Requires:       plasma-workspace
-Requires:       plasma-milou
-Requires:       libplasma
-Requires:       kf6-kirigami
-Requires:       kf6-kirigami-addons
-Requires:       kf6-kdeclarative
-Requires:       kpipewire
+# The QML modules the dock and its settings import (loaded at run time)
+Requires:       qt6qml(org.kde.kirigami)
+Requires:       qt6qml(org.kde.kirigamiaddons.formcard)
+Requires:       qt6qml(org.kde.kquickcontrols)
+Requires:       qt6qml(org.kde.milou)
+Requires:       qt6qml(org.kde.pipewire)
+Requires:       qt6qml(org.kde.plasma.components)
+Requires:       qt6qml(org.kde.taskmanager)
 Requires:       layer-shell-qt
 # uses Qt private API (the Wayland surface), so it must match the Qt it was built against
 Requires:       qt6-qtbase%{?_isa} = %{_qt6_version}
