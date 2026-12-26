@@ -9,6 +9,7 @@
 #include "shell.h"
 
 #include <QCommandLineParser>
+#include <QCoreApplication>
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
 #include <QDBusMessage>
@@ -23,6 +24,27 @@ static const auto kService = QStringLiteral("io.github.jskrt.searchdock");
 
 int main(int argc, char *argv[])
 {
+    QCommandLineParser parser;
+    parser.setApplicationDescription(QStringLiteral("A dock with apps and search in one pane of glass"));
+    const QCommandLineOption helpOption = parser.addHelpOption();
+    const QCommandLineOption versionOption = parser.addVersionOption();
+    const QCommandLineOption settingsOption(QStringLiteral("settings"), QStringLiteral("Open the settings."));
+    const QCommandLineOption searchOption(QStringLiteral("search"), QStringLiteral("Open the search."));
+    parser.addOption(settingsOption);
+    parser.addOption(searchOption);
+
+    // Answer --help and --version before connecting to a display, so they work anywhere (a
+    // terminal over SSH, a build container). Everything else is checked once the app is up, after
+    // Qt has taken its own options (-platform and so on) out of the command line.
+    {
+        QCoreApplication cli(argc, argv);
+        cli.setApplicationName(QStringLiteral("searchdock"));
+        cli.setApplicationVersion(QStringLiteral(SEARCHDOCK_VERSION));
+        if (parser.parse(cli.arguments()) && (parser.isSet(helpOption) || parser.isSet(versionOption) || parser.isSet(QStringLiteral("help-all")))) {
+            parser.process(cli);   // prints and exits
+        }
+    }
+
     QGuiApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("searchdock"));
     app.setApplicationVersion(QStringLiteral(SEARCHDOCK_VERSION));
@@ -31,16 +53,7 @@ int main(int argc, char *argv[])
     QGuiApplication::setDesktopFileName(kService);
     app.setWindowIcon(QIcon::fromTheme(kService));
     app.setQuitOnLastWindowClosed(false);
-
-    QCommandLineParser parser;
-    parser.setApplicationDescription(QStringLiteral("A dock with apps and search in one pane of glass"));
-    parser.addHelpOption();
-    parser.addVersionOption();
-    const QCommandLineOption settingsOption(QStringLiteral("settings"), QStringLiteral("Open the settings."));
-    const QCommandLineOption searchOption(QStringLiteral("search"), QStringLiteral("Open the search."));
-    parser.addOption(settingsOption);
-    parser.addOption(searchOption);
-    parser.process(app);
+    parser.process(app);   // exits with a message on unknown options
 
     // One dock: if it's already running, hand the request over (a plain second launch = settings)
     auto bus = QDBusConnection::sessionBus();

@@ -4,10 +4,12 @@ project(searchdock VERSION 0.2 LANGUAGES CXX)
 find_package(ECM REQUIRED NO_MODULE)
 set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH})
 set(QT_MAJOR_VERSION 6)
-find_package(Qt6 REQUIRED COMPONENTS Core Gui GuiPrivate DBus Qml Quick)
+set(QT_NO_PRIVATE_MODULE_WARNING ON)   # Qt private API is used on purpose (the Wayland surface)
 include(KDEInstallDirs6)
 include(KDECMakeSettings)
 include(KDECompilerSettings NO_POLICY_SCOPE)
+
+find_package(Qt6 REQUIRED COMPONENTS Core Gui GuiPrivate DBus Qml Quick)
 
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(WaylandClient REQUIRED IMPORTED_TARGET wayland-client)
