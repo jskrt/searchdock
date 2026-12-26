@@ -3,11 +3,12 @@ project(searchdock VERSION 0.2 LANGUAGES CXX)
 
 find_package(ECM REQUIRED NO_MODULE)
 set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH})
+set(QT_MAJOR_VERSION 6)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui GuiPrivate DBus Qml Quick)
 include(KDEInstallDirs6)
 include(KDECMakeSettings)
 include(KDECompilerSettings NO_POLICY_SCOPE)
 
-find_package(Qt6 REQUIRED COMPONENTS Core Gui GuiPrivate DBus Qml Quick)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(WaylandClient REQUIRED IMPORTED_TARGET wayland-client)
 find_package(KF6 REQUIRED COMPONENTS WindowSystem GlobalAccel Config)
