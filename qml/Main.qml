@@ -337,6 +337,31 @@ Window {
                         property bool dragging: false
                         property real dragX: 0
 
+                        // Tell KWin where this app's icon is, for each of its windows: effects like
+                        // Magic Lamp minimize windows into it and restore them out of it. Published
+                        // only from the dock's resting layout (fully up, not searching or dragging),
+                        // so KWin keeps the icon's real place while the dock is hidden.
+                        function publishGeometry() {
+                            if (windows === 0 || !win.shown || win.slide !== 0 || win.progress > 0 || dragging || win.reordering)
+                                return
+                            const r = app.mapToItem(null, 0, 0, app.width, app.height)
+                            const rect = Qt.rect(Math.round(r.x + win.x), Math.round(r.y + win.y), Math.round(r.width), Math.round(r.height))
+                            tasks.requestPublishDelegateGeometry(win.idx(index), rect, app)
+                            const children = model.ChildCount || 0
+                            for (let c = 0; c < children; c++)
+                                tasks.requestPublishDelegateGeometry(win.idx(index, c), rect, app)
+                        }
+                        Timer { id: publishTimer; interval: 150; onTriggered: app.publishGeometry() }
+                        onX0Changed: publishTimer.restart()
+                        onWindowsChanged: publishTimer.restart()
+                        Component.onCompleted: publishTimer.restart()
+                        Connections {
+                            target: win
+                            function onSlideChanged() { if (win.slide === 0) publishTimer.restart() }
+                            function onWidthChanged() { publishTimer.restart() }
+                            function onReorderingChanged() { if (!win.reordering) publishTimer.restart() }
+                        }
+
                         width: win.slotW
                         height: win.rowH
                         x: dragging ? dragX : x0 + (cx - width / 2 - x0) * p
