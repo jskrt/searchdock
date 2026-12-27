@@ -1,5 +1,5 @@
 Name:           searchdock
-Version:        0.2
+Version:        0.3
 Release:        1%{?dist}
 Summary:        A KDE Plasma dock with apps and search in one pane of glass
 
@@ -67,5 +67,8 @@ appstream-util validate-relax --nonet %{buildroot}%{_kf6_metainfodir}/io.github.
 %{_kf6_metainfodir}/io.github.jskrt.searchdock.metainfo.xml
 
 %changelog
+* Sun Dec 27 2026 Jaskeerat Sethi <9060866+jskrt@users.noreply.github.com> - 0.3-1
+- Minimize and restore animations now go to the app's dock icon
+
 * Sat Dec 26 2026 Jaskeerat Sethi <9060866+jskrt@users.noreply.github.com> - 0.2-1
 - First release
