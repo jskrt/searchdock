@@ -17,6 +17,9 @@ Results grow up out of the dock itself, so dock and results stay one rounded pie
   a file manager to pin it.
 - **Search everywhere:** uses KDE's own search (the same plugins as KRunner): apps, files,
   settings, calculator, windows, shortcuts and anything else you have turned on.
+  Want AI answers too? Install the KRunner plugin from
+  [lookup-chat](https://github.com/jskrt/lookup-chat) (`./install.sh --krunner`) and every search
+  offers to ask your AI, with no setup in searchdock.
 - **Window previews:** hover an app to see live thumbnails of its windows. Click one to switch to
   it, or middle-click to close it.
 - **Badges and progress:** unread counts and progress bars from apps that publish them (the same
