@@ -43,7 +43,6 @@ Window {
     readonly property color fg: Kirigami.Theme.textColor
     readonly property color glassColor: Qt.alpha(Kirigami.Theme.backgroundColor, Shell.glassOpacity)
     readonly property color tint: Qt.alpha(fg, 0.08)
-    readonly property color tintStrong: Qt.alpha(fg, 0.14)
     readonly property color attention: Kirigami.Theme.neutralTextColor
 
     // ---- state ----
@@ -371,12 +370,11 @@ Window {
                         opacity: inGrid ? 1 : 1 - p
                         z: dragging ? 100 : win.nApps - index
 
-                        Rectangle {          // active / hover / attention: a soft tile behind the icon
+                        Rectangle {          // hover / attention: a soft tile behind the icon
                             anchors.centerIn: parent
                             width: win.slotW - 6; height: width
                             radius: Math.round(width * 0.24)
                             color: app.wantsAttention ? Qt.alpha(win.attention, 0.35)
-                                 : app.model.IsActive ? win.tintStrong
                                  : (appMouse.containsMouse && !win.searching ? win.tint : "transparent")
                             SequentialAnimation on opacity {
                                 running: app.wantsAttention; loops: Animation.Infinite
@@ -428,14 +426,22 @@ Window {
                                 }
                             }
                         }
-                        Row {                // one dot per window (up to 3)
+                        Row {                // one dot per window (up to 3); the active app's dots stretch into pills
                             anchors.horizontalCenter: parent.horizontalCenter
                             anchors.bottom: parent.bottom
                             anchors.bottomMargin: 3
                             spacing: 3
                             Repeater {
                                 model: Math.min(app.windows, 3)
-                                Rectangle { width: 4; height: 4; radius: 2; color: win.fg; opacity: 0.8 }
+                                Rectangle {
+                                    readonly property bool active: app.model.IsActive === true
+                                    width: active ? (app.windows > 1 ? 8 : 14) : 4
+                                    height: 4; radius: 2
+                                    color: win.fg
+                                    opacity: active ? 0.95 : 0.5
+                                    Behavior on width { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
+                                    Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
+                                }
                             }
                         }
                         // drop a file on an app: open it with that app

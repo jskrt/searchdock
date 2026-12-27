@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(searchdock VERSION 0.3 LANGUAGES CXX)
+project(searchdock VERSION 0.3.1 LANGUAGES CXX)
 
 find_package(ECM REQUIRED NO_MODULE)
 set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH})
