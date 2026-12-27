@@ -38,7 +38,18 @@ Results grow up out of the dock itself, so dock and results stay one rounded pie
   window thumbnails, so it won't run on X11 or on other desktops.
 - Qt 6 and KDE Frameworks 6.
 
-## Build and install
+## Install
+
+On Fedora 44 and later, from [COPR](https://copr.fedorainfracloud.org/coprs/jaskees/searchdock/):
+
+```sh
+sudo dnf copr enable jaskees/searchdock
+sudo dnf install searchdock
+```
+
+Then run `searchdock` and turn on **Start at login** in its settings.
+
+## Build from source
 
 On Fedora:
 
