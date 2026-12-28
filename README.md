@@ -28,6 +28,7 @@ Results grow up out of the dock itself, so dock and results stay one rounded pie
 - **Follows your system:** icon theme, color scheme and fonts come from Plasma and change live.
   The glass is blurred by KWin.
 - **Hiding your way:** hide when the pointer leaves, only when a window overlaps the dock, or never.
+  When you log in or unlock, it's there as the desktop appears, then hides as usual.
   Works over full-screen apps too.
 - **Multi-monitor:** choose which screen the dock lives on.
 - **Settings** in KDE's card style, with every change applied immediately. Right-click the dock and
@@ -99,6 +100,9 @@ searchdock              start the dock (if it's already running, open its settin
 searchdock --settings   open the settings
 searchdock --search     open or close the search
 ```
+
+Over D-Bus (`io.github.jskrt.searchdock`, `/SearchDock`), `Peek <milliseconds>` shows the dock for a
+moment, then it hides as usual.
 
 Settings are stored in `~/.config/searchdockrc`. Edits to that file apply immediately.
 

@@ -62,6 +62,11 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.3.2" date="2026-12-27">
+      <description>
+        <p>When you log in or unlock, the dock is there as the desktop appears, then hides as usual: it stays shown while Plasma's splash or the lock screen is up, and for a few seconds after.</p>
+      </description>
+    </release>
     <release version="0.3.1" date="2026-12-27">
       <description>
         <p>Cleaner running indicator: one dot per window, and the active app's dot stretches into a pill instead of getting a background tile.</p>
