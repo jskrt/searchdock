@@ -43,6 +43,8 @@ class Shell : public QObject
     Q_PROPERTY(QStringList screenNames READ screenNames NOTIFY screensChanged)
     Q_PROPERTY(int badgeRevision READ badgeRevision NOTIFY badgesChanged)                      // bumps when any badge changes
     Q_PROPERTY(QString version READ version CONSTANT)
+    // Plasma's splash screen is up (logging in): the dock stays shown, so it lands with the bar
+    Q_PROPERTY(bool splashUp READ splashUp NOTIFY splashUpChanged)
 
 public:
     explicit Shell(QObject *parent = nullptr);
@@ -99,9 +101,13 @@ public Q_SLOTS:
     // D-Bus (io.github.jskrt.searchdock, /SearchDock): a second launch asks the running dock
     Q_SCRIPTABLE void ShowSettings() { Q_EMIT settingsRequested(); }
     Q_SCRIPTABLE void ToggleSearch() { Q_EMIT searchRequested(); }
+    // show the dock for a moment (then it hides as usual), e.g. as the desktop arrives
+    Q_SCRIPTABLE void Peek(int milliseconds) { Q_EMIT peekRequested(qBound(200, milliseconds, 10000)); }
 
 Q_SIGNALS:
     void searchRequested();
+    void peekRequested(int milliseconds);
+    void splashUpChanged();
     void settingsRequested();
     void launchersChanged();
     void settingsChanged();
@@ -111,7 +117,11 @@ Q_SIGNALS:
 private Q_SLOTS:
     void onLauncherEntryUpdate(const QString &appUri, const QVariantMap &properties);
 
+public:
+    bool splashUp() const { return m_splashUp; }
+
 private:
+    bool m_splashUp = false;
     void readSettings();
     void writeSetting(const char *key, const QVariant &value);
     QScreen *screenFor(const QString &name) const;

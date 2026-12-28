@@ -2,6 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "shell.h"
 
+#include <QDBusConnection>
+#include <QDBusConnectionInterface>
+#include <QDBusServiceWatcher>
+
 #include <KConfigGroup>
 #include <KDesktopFile>
 #include <KGlobalAccel>
@@ -102,6 +106,22 @@ Shell::Shell(QObject *parent)
     : QObject(parent)
     , m_config(KSharedConfig::openConfig(QStringLiteral("searchdockrc")))
 {
+    // Logging in: while Plasma's splash is up, stay shown; when it goes, show a moment longer, so
+    // the dock is there when the desktop arrives (and then hides as usual)
+    const QString splashService = QStringLiteral("org.kde.KSplash");
+    auto *splashWatcher = new QDBusServiceWatcher(splashService, QDBusConnection::sessionBus(),
+                                                  QDBusServiceWatcher::WatchForRegistration | QDBusServiceWatcher::WatchForUnregistration, this);
+    connect(splashWatcher, &QDBusServiceWatcher::serviceRegistered, this, [this] {
+        m_splashUp = true;
+        Q_EMIT splashUpChanged();
+    });
+    connect(splashWatcher, &QDBusServiceWatcher::serviceUnregistered, this, [this] {
+        m_splashUp = false;
+        Q_EMIT splashUpChanged();
+        Q_EMIT peekRequested(2500);
+    });
+    m_splashUp = QDBusConnection::sessionBus().interface()->isServiceRegistered(splashService);
+
     KConfigGroup general(m_config, QStringLiteral("General"));
     m_launchers = general.readEntry("Launchers", QStringList());
     if (m_launchers.isEmpty()) {   // carried over from the dock's earlier name, if any

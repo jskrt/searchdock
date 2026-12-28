@@ -118,6 +118,8 @@ Window {
         }
         function onSearchRequested() { win.searching ? win.closeSearch() : win.openSearch() }
         function onSettingsRequested() { win.openSettings() }
+        function onPeekRequested(milliseconds) { peekTimer.interval = milliseconds; peekTimer.restart(); win.updateShown() }
+        function onSplashUpChanged() { win.updateShown() }
     }
 
     // ---- "dodge": hide only when a window on this screen and desktop overlaps the dock ----
@@ -157,7 +159,7 @@ Window {
     // ---- show / hide ----
     function wantShown() {
         const mode = Shell.autoHide
-        return mode === "never" || searching || menu.visible || previews.visible || reordering || dockHover.hovered || dropping
+        return mode === "never" || Shell.splashUp || searching || menu.visible || previews.visible || reordering || dockHover.hovered || dropping
                || (mode === "dodge" && !windowOverlaps)
     }
     function updateShown() {
