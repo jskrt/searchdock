@@ -4,6 +4,8 @@
 
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
+#include <QDBusMessage>
+#include <QDBusReply>
 #include <QDBusServiceWatcher>
 
 #include <KConfigGroup>
@@ -112,15 +114,24 @@ Shell::Shell(QObject *parent)
     auto *splashWatcher = new QDBusServiceWatcher(splashService, QDBusConnection::sessionBus(),
                                                   QDBusServiceWatcher::WatchForRegistration | QDBusServiceWatcher::WatchForUnregistration, this);
     connect(splashWatcher, &QDBusServiceWatcher::serviceRegistered, this, [this] {
-        m_splashUp = true;
-        Q_EMIT splashUpChanged();
+        m_splash = true;
+        updateSplashUp();
     });
     connect(splashWatcher, &QDBusServiceWatcher::serviceUnregistered, this, [this] {
-        m_splashUp = false;
-        Q_EMIT splashUpChanged();
+        m_splash = false;
+        updateSplashUp();
         Q_EMIT peekRequested(2500);
     });
-    m_splashUp = QDBusConnection::sessionBus().interface()->isServiceRegistered(splashService);
+    m_splash = QDBusConnection::sessionBus().interface()->isServiceRegistered(splashService);
+    // …and the same for the screen locker (with the seamless login, unlocking is logging in)
+    QDBusConnection::sessionBus().connect(QStringLiteral("org.freedesktop.ScreenSaver"), QStringLiteral("/ScreenSaver"),
+                                          QStringLiteral("org.freedesktop.ScreenSaver"), QStringLiteral("ActiveChanged"),
+                                          this, SLOT(onScreenLockChanged(bool)));
+    const QDBusReply<bool> active = QDBusConnection::sessionBus().call(
+        QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.ScreenSaver"), QStringLiteral("/ScreenSaver"),
+                                       QStringLiteral("org.freedesktop.ScreenSaver"), QStringLiteral("GetActive")));
+    m_locked = active.isValid() && active.value();
+    m_splashUp = m_splash || m_locked;
 
     KConfigGroup general(m_config, QStringLiteral("General"));
     m_launchers = general.readEntry("Launchers", QStringList());
@@ -418,5 +429,23 @@ void Shell::setKeyboard(QQuickWindow *window, bool on)
                                                                    : LayerShellQt::Window::KeyboardInteractivityNone);
     if (on) {
         window->requestActivate();
+    }
+}
+
+void Shell::updateSplashUp()
+{
+    const bool up = m_splash || m_locked;
+    if (up != m_splashUp) {
+        m_splashUp = up;
+        Q_EMIT splashUpChanged();
+    }
+}
+
+void Shell::onScreenLockChanged(bool locked)
+{
+    m_locked = locked;
+    updateSplashUp();
+    if (!locked) {
+        Q_EMIT peekRequested(3000);   // unlocked: there as the desktop arrives, then hides as usual
     }
 }

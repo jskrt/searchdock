@@ -43,7 +43,8 @@ class Shell : public QObject
     Q_PROPERTY(QStringList screenNames READ screenNames NOTIFY screensChanged)
     Q_PROPERTY(int badgeRevision READ badgeRevision NOTIFY badgesChanged)                      // bumps when any badge changes
     Q_PROPERTY(QString version READ version CONSTANT)
-    // Plasma's splash screen is up (logging in): the dock stays shown, so it lands with the bar
+    // Plasma's splash screen is up (logging in) or the screen is locked: the dock stays shown, so
+    // it's there when the desktop arrives (and flies in with the bar), then hides as usual
     Q_PROPERTY(bool splashUp READ splashUp NOTIFY splashUpChanged)
 
 public:
@@ -116,12 +117,16 @@ Q_SIGNALS:
 
 private Q_SLOTS:
     void onLauncherEntryUpdate(const QString &appUri, const QVariantMap &properties);
+    void onScreenLockChanged(bool locked);
 
 public:
     bool splashUp() const { return m_splashUp; }
 
 private:
     bool m_splashUp = false;
+    bool m_splash = false;
+    bool m_locked = false;
+    void updateSplashUp();
     void readSettings();
     void writeSetting(const char *key, const QVariant &value);
     QScreen *screenFor(const QString &name) const;
