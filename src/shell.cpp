@@ -28,6 +28,7 @@
 #include <QQuickWindow>
 #include <QRegion>
 #include <QScreen>
+#include <QTimer>
 #include <QStandardPaths>
 #include <QUrl>
 #include <QtMath>
@@ -135,6 +136,16 @@ Shell::Shell(QObject *parent)
                                        QStringLiteral("org.freedesktop.ScreenSaver"), QStringLiteral("GetActive")));
     m_locked = active.isValid() && active.value();
     m_splashUp = m_splash || m_locked;
+    // Started as you log in (by the session's autostart): fly in once the desktop is there, and
+    // stay out of sight until then (shown over Plasma's splash, then flying in, it looked backwards)
+    QFile cgroup(QStringLiteral("/proc/self/cgroup"));
+    const bool autostarted = cgroup.open(QIODevice::ReadOnly) && cgroup.readAll().contains("autostart");
+    m_waitingToArrive = !m_locked && (m_splash || autostarted);
+    if (autostarted && !m_splash && !m_locked) {
+        QTimer::singleShot(400, this, [this] {
+            Q_EMIT arriveRequested();
+        });
+    }
 
     KConfigGroup general(m_config, QStringLiteral("General"));
     m_launchers = general.readEntry("Launchers", QStringList());

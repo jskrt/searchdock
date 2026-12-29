@@ -216,7 +216,7 @@ Window {
 
     // ---- arriving (logging in, unlocking): the dock flies in from your side of the screen, big
     // and see-through, and lands. Drawn inside this window, so it stays on this screen. ----
-    property real arrival: 1                 // 0: just starting, 1: landed
+    property real arrival: Shell.waitingToArrive ? 0 : 1     // 0: just starting, 1: landed (no binding after)
     readonly property real arrivalScale: 1 + 0.8 * (1 - arrival)
     function arrive(delay) {
         arrivalAnim.stop()

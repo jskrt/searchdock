@@ -43,6 +43,8 @@ class Shell : public QObject
     Q_PROPERTY(bool startAtLogin READ startAtLogin WRITE setStartAtLogin NOTIFY settingsChanged)
     Q_PROPERTY(QKeySequence searchShortcut READ searchShortcut WRITE setSearchShortcut NOTIFY settingsChanged)
     Q_PROPERTY(QStringList screenNames READ screenNames NOTIFY screensChanged)
+    // started as you log in: out of sight until it flies in
+    Q_PROPERTY(bool waitingToArrive READ waitingToArrive CONSTANT)
     Q_PROPERTY(int badgeRevision READ badgeRevision NOTIFY badgesChanged)                      // bumps when any badge changes
     Q_PROPERTY(QString version READ version CONSTANT)
     // Plasma's splash screen is up (logging in) or the screen is locked: the dock stays shown, so
@@ -130,9 +132,11 @@ private Q_SLOTS:
 
 public:
     bool splashUp() const { return m_splashUp; }
+    bool waitingToArrive() const { return m_waitingToArrive; }
 
 private:
     bool m_splashUp = false;
+    bool m_waitingToArrive = false;
     bool m_splash = false;
     bool m_locked = false;
     void updateSplashUp();
