@@ -80,7 +80,8 @@ Window {
 
     // slide offset for auto-hide
     property real slide: 0
-    Behavior on slide { NumberAnimation { duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic } }
+    // (not while flying in: the fly-in is the only movement then; sliding up as well looked backwards)
+    Behavior on slide { enabled: !arrivalAnim.running && !arrivalDelay.running; NumberAnimation { duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic } }
 
     // ---- tasks ----
     TaskManager.TasksModel {

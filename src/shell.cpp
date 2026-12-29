@@ -140,7 +140,8 @@ Shell::Shell(QObject *parent)
     // stay out of sight until then (shown over Plasma's splash, then flying in, it looked backwards)
     QFile cgroup(QStringLiteral("/proc/self/cgroup"));
     const bool autostarted = cgroup.open(QIODevice::ReadOnly) && cgroup.readAll().contains("autostart");
-    m_waitingToArrive = !m_locked && (m_splash || autostarted);
+    // (locked, at boot with the seamless login: it flies in at the unlock)
+    m_waitingToArrive = m_locked || m_splash || autostarted;
     if (autostarted && !m_splash && !m_locked) {
         QTimer::singleShot(400, this, [this] {
             Q_EMIT arriveRequested();
