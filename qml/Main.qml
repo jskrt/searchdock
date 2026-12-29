@@ -136,7 +136,9 @@ Window {
         }
         function onSettingsRequested() { if (win.lead) win.openSettings() }
         function onPeekRequested(milliseconds) { peekTimer.interval = milliseconds; peekTimer.restart(); win.updateShown() }
-        function onArriveRequested() { win.arrive(260) }   // (after the bar, which comes first)
+        // (arriving with the bar, in step: they fly in together and stay up the same 3 s, then
+        // hide together after the same delay; after that each comes and goes on its own)
+        function onArriveRequested() { win.arrive(0); peekTimer.interval = 3000; peekTimer.restart(); win.updateShown() }
         function onSplashUpChanged() { win.updateShown() }
     }
 
