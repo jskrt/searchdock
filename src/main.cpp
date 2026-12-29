@@ -16,6 +16,8 @@
 #include <QGuiApplication>
 #include <QIcon>
 #include <QQmlApplicationEngine>
+#include <QQmlComponent>
+#include <QScreen>
 #include <QQmlContext>
 #include <QQuickWindow>
 #include <QUrl>
@@ -79,15 +81,21 @@ int main(int argc, char *argv[])
 
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty(QStringLiteral("Shell"), &shell);
-    // the QML is compiled into the program as a resource
-    engine.load(QUrl(QStringLiteral("qrc:/qt/qml/SearchDock/Main.qml")));
-    if (engine.rootObjects().isEmpty()) {
+    // the QML is compiled into the program as a resource; one dock per screen
+    QQmlComponent component(&engine, QUrl(QStringLiteral("qrc:/qt/qml/SearchDock/Main.qml")));
+    if (component.isError()) {
+        qCritical().noquote() << component.errorString();
         return 1;
     }
-
-    auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
-    shell.setupWindow(window);   // before it's shown: layer-shell roles can't change afterwards
-    window->show();
+    shell.setWindowFactory([&component](QScreen *screen) -> QQuickWindow * {
+        QObject *object = component.createWithInitialProperties({{QStringLiteral("screen"), QVariant::fromValue(screen)}});
+        auto *window = qobject_cast<QQuickWindow *>(object);
+        if (!window) {
+            qCritical().noquote() << component.errorString();
+            delete object;
+        }
+        return window;
+    });
     if (parser.isSet(settingsOption)) {
         QMetaObject::invokeMethod(&shell, &Shell::ShowSettings, Qt::QueuedConnection);
     }

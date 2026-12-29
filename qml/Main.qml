@@ -26,6 +26,21 @@ Window {
     visible: false                    // shown by main.cpp once it's set up as a dock surface
     color: "transparent"
     title: "searchdock"
+    // (a dock on every screen) this one answers the search shortcut when no app is active, and
+    // opens the settings
+    property bool lead: true
+    // the search shortcut: the dock on the active app's screen (else the lead one)
+    function answersShortcut() {
+        const t = tasks.activeTask
+        if (t && t.valid) {
+            const g = tasks.data(t, TaskManager.AbstractTasksModel.Geometry)
+            if (g && g.width > 0) {
+                const cx = g.x + g.width / 2, cy = g.y + g.height / 2
+                return cx >= Screen.virtualX && cx < Screen.virtualX + Screen.width && cy >= Screen.virtualY && cy < Screen.virtualY + Screen.height
+            }
+        }
+        return lead
+    }
 
     // ---- measurements (the IconSize setting drives the rest) ----
     readonly property int iconPx: Shell.iconSize
@@ -113,12 +128,15 @@ Window {
     Connections {
         target: Shell
         function onSettingsChanged() {
-            Shell.moveToScreen(win, Shell.screenName)
             overlapCheck.restart(); win.updateShown(); Qt.callLater(win.syncRegions)
         }
-        function onSearchRequested() { win.searching ? win.closeSearch() : win.openSearch() }
-        function onSettingsRequested() { win.openSettings() }
+        function onSearchRequested() {
+            if (win.searching) win.closeSearch()
+            else if (win.answersShortcut()) win.openSearch()
+        }
+        function onSettingsRequested() { if (win.lead) win.openSettings() }
         function onPeekRequested(milliseconds) { peekTimer.interval = milliseconds; peekTimer.restart(); win.updateShown() }
+        function onArriveRequested() { win.arrive(260) }   // (after the bar, which comes first)
         function onSplashUpChanged() { win.updateShown() }
     }
 
@@ -196,11 +214,29 @@ Window {
         easing.type: Easing.InOutCubic
     }
 
+    // ---- arriving (logging in, unlocking): the dock flies in from your side of the screen, big
+    // and see-through, and lands. Drawn inside this window, so it stays on this screen. ----
+    property real arrival: 1                 // 0: just starting, 1: landed
+    readonly property real arrivalScale: 1 + 0.8 * (1 - arrival)
+    function arrive(delay) {
+        arrivalAnim.stop()
+        arrival = 0
+        arrivalDelay.interval = delay
+        arrivalDelay.restart()
+    }
+    Timer { id: arrivalDelay; onTriggered: arrivalAnim.restart() }
+    NumberAnimation { id: arrivalAnim; target: win; property: "arrival"; to: 1; duration: 750; easing.type: Easing.OutCubic }
+    onArrivalChanged: syncRegions()
+
     // ---- blur + click regions follow the glass (and an open menu) exactly ----
     function syncRegions() {
         const shapes = []
-        if (shown || slide < glass.height)
-            shapes.push({ x: glass.x, y: glass.y + slide, width: glass.width, height: glass.height, radius: radius })
+        if (shown || slide < glass.height) {
+            // (scaled about the glass's centre while arriving)
+            const s = arrivalScale, cx = glass.x + glass.width / 2, cy = glass.y + slide + glass.height / 2
+            if (arrival > 0.02)
+                shapes.push({ x: cx - glass.width * s / 2, y: cy - glass.height * s / 2, width: glass.width * s, height: glass.height * s, radius: radius * s })
+        }
         // the menu, previews and name label are glass too (blurred, like the dock)
         for (const it of [menu, previews, label])
             if (it.visible && it.opacity > 0) shapes.push({ x: it.x, y: it.y, width: it.width, height: it.height, radius: it.radius })
@@ -227,6 +263,13 @@ Window {
     Item {
         id: hoverRoot
         anchors.fill: parent
+        opacity: Math.min(1, win.arrival / 0.3)
+        transform: Scale {
+            origin.x: glass.x + glass.width / 2
+            origin.y: glass.y + win.slide + glass.height / 2
+            xScale: win.arrivalScale
+            yScale: win.arrivalScale
+        }
         Kirigami.Theme.colorSet: Kirigami.Theme.Window
         Kirigami.Theme.inherit: false
         HoverHandler { id: dockHover; onHoveredChanged: win.updateShown() }

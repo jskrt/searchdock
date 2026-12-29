@@ -7,6 +7,8 @@
 #pragma once
 
 #include <QHash>
+#include <QPointer>
+#include <functional>
 #include <QKeySequence>
 #include <QObject>
 #include <QRectF>
@@ -50,7 +52,11 @@ class Shell : public QObject
 public:
     explicit Shell(QObject *parent = nullptr);
 
-    void setupWindow(QQuickWindow *window);
+    void setupWindow(QQuickWindow *window, QScreen *screen);
+    // a dock on every screen (or on the one chosen in the settings), made with `factory`;
+    // kept in step as screens come and go and the setting changes
+    void setWindowFactory(std::function<QQuickWindow *(QScreen *)> factory);
+    void updateWindows();
 
     QStringList launchers() const { return m_launchers; }
     int iconSize() const { return m_iconSize; }
@@ -104,10 +110,13 @@ public Q_SLOTS:
     Q_SCRIPTABLE void ToggleSearch() { Q_EMIT searchRequested(); }
     // show the dock for a moment (then it hides as usual), e.g. as the desktop arrives
     Q_SCRIPTABLE void Peek(int milliseconds) { Q_EMIT peekRequested(qBound(200, milliseconds, 10000)); }
+    // the dock flies in as at logging in (shown for a moment first, so it can be seen)
+    Q_SCRIPTABLE void Arrive() { Q_EMIT peekRequested(3000); Q_EMIT arriveRequested(); }
 
 Q_SIGNALS:
     void searchRequested();
     void peekRequested(int milliseconds);
+    void arriveRequested();   // logged in / unlocked: the dock flies in
     void splashUpChanged();
     void settingsRequested();
     void launchersChanged();
@@ -130,6 +139,8 @@ private:
     void readSettings();
     void writeSetting(const char *key, const QVariant &value);
     QScreen *screenFor(const QString &name) const;
+    std::function<QQuickWindow *(QScreen *)> m_factory;
+    QHash<QScreen *, QPointer<QQuickWindow>> m_windows;
 
     KSharedConfig::Ptr m_config;
     QFileSystemWatcher *m_watcher = nullptr;

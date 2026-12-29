@@ -121,6 +121,9 @@ Shell::Shell(QObject *parent)
         m_splash = false;
         updateSplashUp();
         Q_EMIT peekRequested(2500);
+        if (!m_locked) {
+            Q_EMIT arriveRequested();
+        }
     });
     m_splash = QDBusConnection::sessionBus().interface()->isServiceRegistered(splashService);
     // …and the same for the screen locker (with the seamless login, unlocking is logging in)
@@ -198,7 +201,7 @@ void Shell::readSettings()
         m_autoHide = QStringLiteral("always");
     }
     m_hideDelay = qBound(0, general.readEntry("HideDelay", 500), 3000);
-    m_screen = general.readEntry("Screen", QString());   // output name, e.g. eDP-1; empty = primary
+    m_screen = general.readEntry("Screen", QString());   // output name, e.g. eDP-1; empty = every screen
     m_showTrash = general.readEntry("ShowTrash", false);
     m_previews = general.readEntry("Previews", true);
 }
@@ -292,9 +295,12 @@ QScreen *Shell::screenFor(const QString &name) const
     return QGuiApplication::primaryScreen();
 }
 
-void Shell::setupWindow(QQuickWindow *window)
+void Shell::setupWindow(QQuickWindow *window, QScreen *screen)
 {
-    window->setScreen(screenFor(m_screen));
+    window->setScreen(screen);
+    // (placed on that screen too: else, at 0,0, it's put on whichever screen is there when shown)
+    window->setPosition(screen->geometry().topLeft());
+    window->resize(screen->size().width(), window->height());
 
     auto *layer = LayerShellQt::Window::get(window);
     layer->setScope(QStringLiteral("searchdock"));
@@ -306,6 +312,62 @@ void Shell::setupWindow(QQuickWindow *window)
     layer->setExclusiveZone(-1);   // reserve nothing: windows can go underneath
     layer->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityNone);
     window->setColor(Qt::transparent);
+}
+
+void Shell::setWindowFactory(std::function<QQuickWindow *(QScreen *)> factory)
+{
+    m_factory = std::move(factory);
+    connect(qGuiApp, &QGuiApplication::screenAdded, this, &Shell::updateWindows, Qt::QueuedConnection);
+    connect(qGuiApp, &QGuiApplication::screenRemoved, this, &Shell::updateWindows, Qt::QueuedConnection);
+    connect(qGuiApp, &QGuiApplication::primaryScreenChanged, this, &Shell::updateWindows, Qt::QueuedConnection);
+    connect(this, &Shell::settingsChanged, this, &Shell::updateWindows);
+    updateWindows();
+}
+
+void Shell::updateWindows()
+{
+    if (!m_factory) {
+        return;
+    }
+    // which screens get a dock: every one, or just the one chosen
+    QList<QScreen *> wanted;
+    const auto screens = QGuiApplication::screens();
+    for (QScreen *screen : screens) {
+        if (m_screen.isEmpty() || screen->name() == m_screen) {
+            wanted << screen;
+        }
+    }
+    if (wanted.isEmpty()) {
+        wanted << QGuiApplication::primaryScreen();   // (the chosen screen isn't connected)
+    }
+    for (auto it = m_windows.begin(); it != m_windows.end();) {
+        if (!wanted.contains(it.key()) || !it.value()) {
+            if (it.value()) {
+                it.value()->deleteLater();
+            }
+            it = m_windows.erase(it);
+        } else {
+            ++it;
+        }
+    }
+    for (QScreen *screen : std::as_const(wanted)) {
+        if (!m_windows.contains(screen)) {
+            QQuickWindow *window = m_factory(screen);
+            if (!window) {
+                continue;
+            }
+            setupWindow(window, screen);   // before it's shown: layer-shell roles can't change afterwards
+            window->show();
+            m_windows.insert(screen, window);
+        }
+    }
+    // the one that answers the search shortcut when no app is active, and opens the settings
+    QScreen *lead = wanted.contains(QGuiApplication::primaryScreen()) ? QGuiApplication::primaryScreen() : wanted.first();
+    for (auto it = m_windows.cbegin(); it != m_windows.cend(); ++it) {
+        if (it.value()) {
+            it.value()->setProperty("lead", it.key() == lead);
+        }
+    }
 }
 
 void Shell::moveToScreen(QQuickWindow *window, const QString &name)
@@ -447,5 +509,8 @@ void Shell::onScreenLockChanged(bool locked)
     updateSplashUp();
     if (!locked) {
         Q_EMIT peekRequested(3000);   // unlocked: there as the desktop arrives, then hides as usual
+        if (!m_splash) {
+            Q_EMIT arriveRequested();   // (still starting up: when the splash closes)
+        }
     }
 }

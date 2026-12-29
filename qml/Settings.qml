@@ -105,8 +105,8 @@ Kirigami.ApplicationWindow {
             FormCard.FormDelegateSeparator {}
             FormCard.FormComboBoxDelegate {
                 text: "Screen"
-                description: "Touch the bottom edge of this screen to bring up the dock."
-                model: ["Primary screen"].concat(Shell.screenNames)
+                description: "A dock on every screen (touch the bottom edge of a screen to bring up its dock), or on one."
+                model: ["Every screen"].concat(Shell.screenNames)
                 Component.onCompleted: currentIndex = Shell.screenName === "" ? 0 : Math.max(0, Shell.screenNames.indexOf(Shell.screenName) + 1)
                 onActivated: Shell.screenName = currentIndex === 0 ? "" : Shell.screenNames[currentIndex - 1]
             }
