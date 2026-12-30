@@ -30,6 +30,8 @@ QtObject {
     property real velocity: 0          // units per second
     // off: follows `to` at once (e.g. while a finger or the pointer is moving it)
     property bool enabled: true
+    // on: it never goes past where it's going (it arrives and stops, even when let go moving fast)
+    property bool noOvershoot: false
     readonly property bool moving: driver.running
 
     // jump there, no movement
@@ -73,6 +75,10 @@ QtObject {
                 const a = -k * (x - spring.to) - c * v
                 v += a * h
                 x += v * h
+            }
+            if (spring.noOvershoot && ((spring.value - spring.to) === 0 ? x !== spring.to : (x - spring.to) * (spring.value - spring.to) < 0)) {
+                x = spring.to
+                v = 0
             }
             if (Math.abs(x - spring.to) < 0.02 && Math.abs(v) < 0.5) {
                 x = spring.to
