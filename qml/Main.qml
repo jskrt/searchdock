@@ -72,16 +72,20 @@ Window {
     // the glass grows with the results (inside this fixed-size window: smooth)
     readonly property bool hasResults: searching && field.text.length > 0 && results.count > 0
     readonly property real resultsH: hasResults ? Math.min(results.contentHeight, maxResultsH) : 0
-    property real glassH: rowH
-    Behavior on glassH { NumberAnimation { duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic } }
+    // (Koda motion: the glass grows and shrinks on a spring; see MOTION.md)
     readonly property real targetGlassH: rowH + (resultsH > 0 ? resultsH + gap : 0)
-    onTargetGlassHChanged: glassH = targetGlassH
-    onRowHChanged: glassH = targetGlassH
+    KodaSpring { id: glassSpring; to: win.targetGlassH }
+    readonly property real glassH: glassSpring.value
 
     // slide offset for auto-hide
-    property real slide: 0
+    // (slides in and out on a spring; not while flying in: that's the only movement then)
+    KodaSpring {
+        id: slideSpring
+        enabled: !arrivalSpring.moving && !arrivalDelay.running
+        to: win.shown ? 0 : win.glassH + win.edgeGap + 6
+    }
+    readonly property real slide: slideSpring.value
     // (not while flying in: the fly-in is the only movement then; sliding up as well looked backwards)
-    Behavior on slide { enabled: !arrivalAnim.running && !arrivalDelay.running; NumberAnimation { duration: Kirigami.Units.longDuration; easing.type: Easing.OutCubic } }
 
     // ---- tasks ----
     TaskManager.TasksModel {
@@ -189,7 +193,7 @@ Window {
     }
     Timer { id: hideTimer; interval: Math.max(100, Shell.hideDelay); onTriggered: if (!win.wantShown()) win.shown = false }
     Timer { id: peekTimer; interval: 1500; running: true; onTriggered: { overlapCheck.restart(); win.updateShown() } }
-    onShownChanged: { slide = shown ? 0 : glassH + edgeGap + 6; if (!shown) { menu.close(); previews.close() } syncRegions() }
+    onShownChanged: { if (!shown) { menu.close(); previews.close() } syncRegions() }
 
     // ---- search ----
     function openSearch() {
@@ -219,16 +223,16 @@ Window {
 
     // ---- arriving (logging in, unlocking): the dock flies in from your side of the screen, big
     // and see-through, and lands. Drawn inside this window, so it stays on this screen. ----
-    property real arrival: Shell.waitingToArrive ? 0 : 1     // 0: just starting, 1: landed (no binding after)
+    // 0: just starting, 1: landed; on the "bouncy" spring: it overshoots a touch and settles
+    KodaSpring { id: arrivalSpring; preset: "bouncy"; to: 1; initial: Shell.waitingToArrive ? 0 : 1 }
+    readonly property real arrival: arrivalSpring.value
     readonly property real arrivalScale: 1 + 0.8 * (1 - arrival)
     function arrive(delay) {
-        arrivalAnim.stop()
-        arrival = 0
-        arrivalDelay.interval = delay
+        arrivalSpring.snap(0)
+        arrivalDelay.interval = Math.max(1, delay)
         arrivalDelay.restart()
     }
-    Timer { id: arrivalDelay; onTriggered: arrivalAnim.restart() }
-    NumberAnimation { id: arrivalAnim; target: win; property: "arrival"; to: 1; duration: 750; easing.type: Easing.OutCubic }
+    Timer { id: arrivalDelay; onTriggered: arrivalSpring.go() }
     onArrivalChanged: syncRegions()
 
     // ---- blur + click regions follow the glass (and an open menu) exactly ----

@@ -26,7 +26,7 @@ qt_policy(SET QTP0001 NEW)
 qt_add_qml_module(searchdock
     URI SearchDock
     VERSION 1.0
-    QML_FILES qml/Main.qml qml/Settings.qml
+    QML_FILES qml/Main.qml qml/Settings.qml qml/KodaSpring.qml
     NO_IMPORT_SCAN
 )
 target_compile_definitions(searchdock PRIVATE SEARCHDOCK_VERSION="${PROJECT_VERSION}")
