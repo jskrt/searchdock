@@ -224,7 +224,7 @@ Window {
     // ---- arriving (logging in, unlocking): the dock flies in from your side of the screen, big
     // and see-through, and lands. Drawn inside this window, so it stays on this screen. ----
     // 0: just starting, 1: landed; on the "bouncy" spring: it overshoots a touch and settles
-    KodaSpring { id: arrivalSpring; preset: "bouncy"; to: 1; initial: Shell.waitingToArrive ? 0 : 1 }
+    KodaSpring { id: arrivalSpring; preset: "bouncy"; response: 0.65; dampingRatio: 0.8; to: 1; initial: Shell.waitingToArrive ? 0 : 1 }
     readonly property real arrival: arrivalSpring.value
     readonly property real arrivalScale: 1 + 0.8 * (1 - arrival)
     function arrive(delay) {
@@ -299,12 +299,13 @@ Window {
         // ---- the glass ----
         Rectangle {
             id: glass
-            width: win.dockW
+            // (grows and shrinks with the apps on a spring)
+            KodaSpring { id: glassW; to: win.dockW }
+            width: glassW.value
             height: win.glassH
             x: Math.round((win.width - width) / 2)
             y: win.height - win.edgeGap - height
             transform: Translate { y: win.slide }
-            Behavior on width { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
             radius: win.radius
             color: win.glassColor
             border.width: 1
@@ -415,9 +416,11 @@ Window {
 
                         width: win.slotW
                         height: win.rowH
-                        x: dragging ? dragX : x0 + (cx - width / 2 - x0) * p
+                        // (Koda motion: making room while you reorder, and settling when let go, on a
+                        // spring; otherwise it follows the magnification and the pointer exactly)
+                        KodaSpring { id: appX; enabled: win.reordering && !app.dragging; to: app.dragging ? app.dragX : app.x0 + (app.cx - app.width / 2 - app.x0) * app.p }
+                        x: appX.value
                         y: (cy - height / 2) * p
-                        Behavior on x { enabled: win.reordering && !app.dragging; NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
                         scale: dragging ? 1.08 : 1 + (endScale - 1) * p
                         opacity: inGrid ? 1 : 1 - p
                         z: dragging ? 100 : win.nApps - index
@@ -443,8 +446,8 @@ Window {
                             roundToIconSize: false
                             source: app.model.decoration
                             transformOrigin: Item.Bottom
-                            scale: row.zoomAt(app.x + app.width / 2)
-                            Behavior on scale { NumberAnimation { duration: 90 } }
+                            KodaSpring { id: appZoom; preset: "quick"; to: row.zoomAt(app.x + app.width / 2) }
+                            scale: appZoom.value
 
                             Rectangle {      // badge: a count from the app
                                 visible: app.badge.countVisible === true && (app.badge.count || 0) > 0
@@ -487,12 +490,12 @@ Window {
                                 model: Math.min(app.windows, 3)
                                 Rectangle {
                                     readonly property bool active: app.model.IsActive === true
-                                    width: active ? (app.windows > 1 ? 8 : 14) : 4
+                                    KodaSpring { id: dotW; preset: "quick"; to: parent && parent.active ? (app.windows > 1 ? 8 : 14) : 4 }
+                                    width: dotW.value
                                     height: 4; radius: 2
                                     color: win.fg
                                     opacity: active ? 0.95 : 0.5
-                                    Behavior on width { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
-                                    Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
+                                    Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.Bezier; easing.bezierCurve: [0.25, 0.1, 0.25, 1, 1, 1] } }
                                 }
                             }
                         }
@@ -568,8 +571,8 @@ Window {
                         source: win.trashCount > 0 ? "user-trash-full" : "user-trash"
                         active: trashIcon.containsMouse
                         transformOrigin: Item.Bottom
-                        scale: row.zoomAt(trashIcon.x + trashIcon.width / 2)
-                        Behavior on scale { NumberAnimation { duration: 90 } }
+                        KodaSpring { id: trashIconZoom; preset: "quick"; to: row.zoomAt(trashIcon.x + trashIcon.width / 2) }
+                        scale: trashIconZoom.value
                     }
                     property bool showLabel: containsMouse && !win.searching && !menu.visible
                     onShowLabelChanged: if (showLabel) { label.text = "Trash"; label.forItem = trashIcon } else if (label.forItem === trashIcon) label.forItem = null
@@ -593,8 +596,8 @@ Window {
                         source: "system-search"
                         active: searchIcon.containsMouse
                         transformOrigin: Item.Bottom
-                        scale: row.zoomAt(searchIcon.x + searchIcon.width / 2)
-                        Behavior on scale { NumberAnimation { duration: 90 } }
+                        KodaSpring { id: searchIconZoom; preset: "quick"; to: row.zoomAt(searchIcon.x + searchIcon.width / 2) }
+                        scale: searchIconZoom.value
                     }
                 }
 

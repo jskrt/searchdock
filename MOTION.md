@@ -10,7 +10,8 @@ it feel light rather than mechanical.
 |---|---|---|---|
 | **standard** | 0.42 s | 0.86 | most movement: sliding, settling, showing and hiding |
 | **quick** | 0.28 s | 0.92 | small feedback: hover, press, lift |
-| **bouncy** | 0.50 s | 0.72 | things arriving (a new space, the bar and dock flying in) |
+| **bouncy** | 0.50 s | 0.72 | things arriving (a new space) |
+| **arrival** | 0.65 s | 0.80 | the bar and dock flying in as you log in or unlock: unhurried |
 
 - **Fades**: 0.22 s, cubic-bezier(0.25, 0.1, 0.25, 1).
 - Where a timed curve has to stand in for a spring (Qt transitions that can't use one):
