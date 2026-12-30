@@ -14,6 +14,8 @@ it feel light rather than mechanical.
 | **arrival** | 0.65 s | 0.80 | the bar and dock flying in as you log in or unlock: unhurried |
 
 - **Fades**: 0.22 s, cubic-bezier(0.25, 0.1, 0.25, 1).
+- **Between whole-screen states** (the lock screen waking, the clock rising, zooming away on
+  unlock; sequences that must end at a known moment): ease-in-out, cubic-bezier(0.65, 0, 0.35, 1).
 - Where a timed curve has to stand in for a spring (Qt transitions that can't use one):
   0.42 s, cubic-bezier(0.22, 1, 0.36, 1).
 - **Scrolling** (our own lists and strips): momentum (`flickDeceleration` 1800,
