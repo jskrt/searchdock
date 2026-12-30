@@ -37,8 +37,27 @@ QtObject {
     // start moving towards `to` (from wherever `value` and `velocity` are now)
     function go() { if (value !== to || velocity !== 0) driver.start() }
 
-    onToChanged: enabled ? go() : snap(to)
-    onEnabledChanged: if (!enabled) snap(to)
+    // following directly (a finger, the pointer): it also measures how fast, so when it's let go
+    // it carries on with that speed
+    property real lastTo: 0
+    property double lastToAt: 0
+    onToChanged: {
+        if (enabled) { go(); return }
+        const now = Date.now()
+        const dt = (now - lastToAt) / 1000
+        if (lastToAt > 0 && dt > 0 && dt < 0.1)
+            velocity = 0.6 * velocity + 0.4 * (to - lastTo) / dt
+        else
+            velocity = 0
+        lastTo = to
+        lastToAt = now
+        driver.stop()
+        value = to
+    }
+    onEnabledChanged: {
+        if (!enabled) { snap(to); lastToAt = 0; return }
+        go()   // (let go: on from here, with the speed it had)
+    }
     Component.onCompleted: snap(initial !== undefined ? initial : to)
 
     property FrameAnimation driver: FrameAnimation {
