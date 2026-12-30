@@ -8,9 +8,9 @@
 
     response: seconds for one swing (lower = quicker); dampingRatio: 1 = no overshoot, lower =
     a little bounce. The presets are Koda's motion (the same everywhere; see MOTION.md):
-        standard  0.42 s, 0.86   most movement
-        quick     0.28 s, 0.92   small feedback (hover, press)
-        bouncy    0.50 s, 0.72   things arriving
+        standard  0.36 s, 1.0    most movement: arrives and stops (intentional, not floaty)
+        quick     0.24 s, 1.0    small feedback (hover, press)
+        bouncy    0.45 s, 0.85   things arriving: the slightest settle
 
     SPDX-FileCopyrightText: 2026 Jaskeerat Sethi
     SPDX-License-Identifier: GPL-3.0-or-later
@@ -21,8 +21,8 @@ QtObject {
     id: spring
 
     property string preset: "standard"
-    property real response: preset === "quick" ? 0.28 : preset === "bouncy" ? 0.50 : 0.42
-    property real dampingRatio: preset === "quick" ? 0.92 : preset === "bouncy" ? 0.72 : 0.86
+    property real response: preset === "quick" ? 0.24 : preset === "bouncy" ? 0.45 : 0.36
+    property real dampingRatio: preset === "quick" ? 1.0 : preset === "bouncy" ? 0.85 : 1.0
 
     property real to: 0
     property var initial: undefined     // where it starts (else at `to`)

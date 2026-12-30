@@ -224,7 +224,7 @@ Window {
     // ---- arriving (logging in, unlocking): the dock flies in from your side of the screen, big
     // and see-through, and lands. Drawn inside this window, so it stays on this screen. ----
     // 0: just starting, 1: landed; on the "bouncy" spring: it overshoots a touch and settles
-    KodaSpring { id: arrivalSpring; preset: "bouncy"; response: 0.65; dampingRatio: 0.8; to: 1; initial: Shell.waitingToArrive ? 0 : 1 }
+    KodaSpring { id: arrivalSpring; preset: "bouncy"; response: 0.6; dampingRatio: 0.92; to: 1; initial: Shell.waitingToArrive ? 0 : 1 }
     readonly property real arrival: arrivalSpring.value
     readonly property real arrivalScale: 1 + 0.8 * (1 - arrival)
     function arrive(delay) {
