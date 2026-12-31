@@ -1,5 +1,5 @@
 Name:           searchdock
-Version:        0.3.2
+Version:        0.4
 Release:        1%{?dist}
 Summary:        A KDE Plasma dock with apps and search in one pane of glass
 
@@ -67,6 +67,13 @@ appstream-util validate-relax --nonet %{buildroot}%{_kf6_metainfodir}/io.github.
 %{_kf6_metainfodir}/io.github.jskrt.searchdock.metainfo.xml
 
 %changelog
+* Wed Dec 30 2026 Jaskeerat Sethi <9060866+jskrt@users.noreply.github.com> - 0.4-1
+- A dock on every screen (Settings, Screen: every screen or one); the search shortcut opens on
+  the active app's screen
+- Moves on springs (Koda motion): sliding in and out, the glass growing, reordering,
+  magnification; flies in as you log in or unlock, in step with kodabar, on its own screen
+- Started at login: out of sight until it flies in (D-Bus Arrive() replays it)
+
 * Sun Dec 27 2026 Jaskeerat Sethi <9060866+jskrt@users.noreply.github.com> - 0.3.2-1
 - Shown while logging in or the screen is locked, and for a moment after, then hides as usual
 - Peek(milliseconds) over D-Bus shows the dock for a moment
